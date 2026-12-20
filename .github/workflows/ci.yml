@@ -55,3 +55,7 @@ jobs:
           --name petclinic-container \
           -p 8081:8080 \
           petclinic:petc
+
+      - name: Test Petclinic application
+        run: |
+          curl -v http://localhost:8081/
