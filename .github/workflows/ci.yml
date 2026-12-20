@@ -47,7 +47,7 @@ jobs:
       - name: Build Docker image
         run: |
           docker build \
-            -f dockerfile -t petclinic:petc .
+            -f Dockerfile -t petclinic:petc .
           
       - name: Run Docker container
         run: |
