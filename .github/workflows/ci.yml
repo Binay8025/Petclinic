@@ -48,3 +48,10 @@ jobs:
         run: |
           docker build \
             -t dockerfile:petc .
+          
+      - name: Run Docker container
+        run: |
+         docker run -d \
+          --name petclinic-container \
+          -p 8080:8080 \
+          petclinic:petc
