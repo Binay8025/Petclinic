@@ -30,7 +30,7 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-          cache-dependency-path: ${{ matrix.service }}/pom.xml
+          cache-dependency-path: pom.xml
 
       # Step 3: Check Java and Maven versions
       - name: Check Java and Maven
@@ -41,7 +41,7 @@ jobs:
       # Step 4: Build and run tests
       - name: Build and test application
         run: |
-          mvn clean verify
+          mvn -B clean verify
 
       # Step 5: Build Docker image
       - name: Build Docker image
