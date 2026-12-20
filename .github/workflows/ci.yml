@@ -47,14 +47,14 @@ jobs:
       - name: Build Docker image
         run: |
           docker build \
-            -f Dockerfile -t petclinic:petc .
+            -f Dockerfile -t petclinic:${{ github.sha }} .
           
       - name: Run Docker container
         run: |
          docker run -d \
           --name petclinic-container \
           -p 8080:8080 \
-          petclinic:petc
+          petclinic:${{ github.sha }}
          
       - name: Check Docker container
         run: |
