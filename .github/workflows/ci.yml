@@ -53,5 +53,5 @@ jobs:
         run: |
          docker run -d \
           --name petclinic-container \
-          -p 8080:8080 \
+          -p 8081:8080 \
           petclinic:petc
