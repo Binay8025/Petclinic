@@ -53,9 +53,36 @@ jobs:
         run: |
          docker run -d \
           --name petclinic-container \
-          -p 8081:8080 \
+          -p 8080:8080 \
           petclinic:petc
+         
+      - name: Check Docker container
+        run: |
+          docker ps -a
 
+      - name: Check application logs
+        run: |
+          docker logs petclinic-container
+
+      - name: Check port mapping
+        run: |
+          docker port petclinic-container
+          
       - name: Test Petclinic application
         run: |
-          curl -v http://localhost:8081/
+          curl -v http://localhost:8080/
+
+      - name: Application health check
+        run: |
+         for i in {1..30}; do
+            if curl -fsS http://localhost:8081/; then 
+            echo "Petclinic is accessible"
+            exit 0
+            fi
+            sleep 5
+         done
+
+         echo "Petclinic failed health check"
+         docker logs petclinic-container
+         exit 1
+ 
