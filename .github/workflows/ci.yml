@@ -5,9 +5,8 @@ on:
   push:
     branches:
       - main
-  pull_request:
-    branches:
-      - main
+    paths-ignore:
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
@@ -43,10 +42,30 @@ jobs:
         run: |
           mvn -B clean verify
 
-      # Step 5: Build Docker image
-      - name: Build Docker image
+      # Step 5: Check Docker image
+      - name: Check existing Docker image
+        id: image-check
+        run: |
+          docker image inspect petclinic:latest 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            "exists=true" >> $env:GITHUB_OUTPUT
+            Write-Host "Existing image found. Reusing it."
+          }
+          else {
+            "exists=false" >> $env:GITHUB_OUTPUT
+            Write-Host "Image not found. Building new image."
+          }
+
+      - name: Build Docker image if missing
+        if: steps.image-check.outputs.exists == 'false'
         run: |
           docker build -f .\Dockerfile -t petclinic:${{ github.sha }} .
+          
+      - name: Remove old container
+        shell: powershell
+        run: |
+          docker rm -f petclinic-container 2>$null
+          exit 0
           
       - name: Run Docker container
         run: |
@@ -67,18 +86,48 @@ jobs:
       - name: Test Petclinic application
         run: |
           curl -v http://localhost:8080/
-
+          
       - name: Application health check
+        shell: powershell
         run: |
-         for i in {1..30}; do
-            if curl -fsS http://localhost:8081/; then 
-            echo "Petclinic is accessible"
-            exit 0
-            fi
-            sleep 5
-         done
+          $healthy = $false
 
-         echo "Petclinic failed health check"
-         docker logs petclinic-container
-         exit 1
- 
+          for ($i = 1; $i -le 30; $i++) {
+            try {
+              $response = Invoke-WebRequest `
+                -Uri "http://localhost:8081/" `
+                -UseBasicParsing `
+                -TimeoutSec 5
+
+              if ($response.StatusCode -eq 200) {
+                Write-Host "Petclinic is accessible"
+                $healthy = $true
+                break
+              }
+            }
+            catch {
+              Write-Host "Waiting for application... attempt $i"
+            }
+
+            Start-Sleep -Seconds 5
+          }
+
+          if (-not $healthy) {
+            docker logs petclinic-container
+            throw "Petclinic failed health check"
+          }
+          
+     #- name: Application health check
+       # run: |
+        # for i in {1..30}; do
+          #  if curl -fsS http://localhost:8081/; then 
+          #  echo "Petclinic is accessible"
+          #  exit 0
+         #   fi
+         #   sleep 5
+        # done
+
+        # echo "Petclinic failed health check"
+       #  docker logs petclinic-container
+       #  exit 1
+     
