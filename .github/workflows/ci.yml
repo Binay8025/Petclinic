@@ -50,10 +50,7 @@ jobs:
           
       - name: Run Docker container
         run: |
-         docker run -d \
-          --name petclinic-container \
-          -p 8081:8080 \
-          petclinic:${{ github.sha }}
+         docker run -d --name petclinic-container -p 8081:8080 petclinic:${{ github.sha }}
          
       - name: Check Docker container
         run: |
