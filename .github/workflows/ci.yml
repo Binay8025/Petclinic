@@ -16,7 +16,7 @@ permissions:
 jobs:
   build-and-test:
     name: Build and test
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Windows, X64, docker-desktop-runner]
 
     steps:
       # Step 1: Download source code
