@@ -16,7 +16,7 @@ permissions:
 jobs:
   build-and-test:
     name: Build and test
-    runs-on: [self-hosted, Windows, X64, docker-desktop-runner]
+    runs-on: [self-hosted, Windows, X64]
 
     steps:
       # Step 1: Download source code
